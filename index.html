@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Onboarding Rewrite — UX Case Study</title>
+<meta name="description" content="Conditional routing and reversible decisions cut enterprise onboarding abandonment by 89%. A UX case study.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz@9..144&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<style>
+  :root {
+    --m-primary: #0B57D0;
+    --m-on-primary: #FFFFFF;
+    --m-primary-container: #D3E3FD;
+    --m-on-primary-container: #001D35;
+    --m-secondary-container: #DAE2F9;
+    --m-tertiary: #715573;
+    --m-error: #B3261E;
+    --m-error-container: #F9DEDC;
+    --m-on-error-container: #410E0B;
+    --m-success: #1B7340;
+    --m-success-container: #C7F0D2;
+    --m-on-success-container: #002110;
+    --m-warning: #7A5900;
+    --m-warning-container: #FFDF9E;
+    --m-surface: #FDFBFF;
+    --m-surface-container-lowest: #FFFFFF;
+    --m-surface-container-low: #F7F2FA;
+    --m-surface-container: #F1ECF4;
+    --m-surface-container-high: #ECE6EE;
+    --m-surface-container-highest: #E6E0E9;
+    --m-on-surface: #1B1B1F;
+    --m-on-surface-variant: #44474E;
+    --m-outline: #74777F;
+    --m-outline-variant: #C4C6D0;
+    --m-scrim: rgba(0,0,0,0.32);
+    --accent: #ff6b35;
+    --easing: cubic-bezier(0.2, 0, 0, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fafafa; font-family: 'Roboto', system-ui, sans-serif; color: #1a1a1a; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--m-primary); } a:hover { color: var(--m-on-primary-container); }
+
+  .section { max-width: 1440px; margin: 0 auto; padding: 80px 56px; }
+  .section.wide { max-width: 1440px; }
+  h1.doc { font-family: 'Fraunces', serif; font-size: 56px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; margin-bottom: 20px; }
+  h2.doc { font-family: 'Fraunces', serif; font-size: 36px; font-weight: 600; line-height: 1.2; margin: 80px 0 30px; }
+  h3.doc { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
+  .subtitle { font-size: 18px; line-height: 1.7; color: #666; margin-bottom: 40px; max-width: 780px; }
+  .meta { font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 60px; }
+  p.body { font-size: 16px; line-height: 1.8; color: #555; margin-bottom: 18px; max-width: 780px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin: 50px 0; padding: 40px 0; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 600; color: #1a1a1a; line-height: 1; margin-bottom: 8px; }
+  .stat-label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .highlight { background: #fff; border-left: 4px solid var(--m-primary); padding: 24px; margin: 40px 0; font-size: 16px; line-height: 1.7; color: #444; }
+  .highlight b { color: #1a1a1a; }
+  .heard { display: grid; grid-template-columns: 240px 1fr; gap: 40px; margin: 56px 0 32px; padding: 40px 0; border-top: 1px solid #d5d3d0; border-bottom: 1px solid #d5d3d0; align-items: start; }
+  .heard .heard-eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #666; font-weight: 600; padding-top: 12px; }
+  .heard .heard-eyebrow span { display: block; font-family: 'Fraunces', serif; font-size: 28px; text-transform: none; letter-spacing: -.01em; color: #1a1a1a; margin-top: 10px; font-weight: 500; line-height: 1.15; }
+  .heard .heard-body { position: relative; padding-left: 44px; font-family: 'Fraunces', serif; font-size: 22px; line-height: 1.45; color: #1a1a1a; font-weight: 400; }
+  .heard .heard-body:before { content: '“'; position: absolute; left: -4px; top: -22px; font-family: 'Fraunces', serif; font-size: 88px; line-height: 1; color: var(--m-primary); }
+  .heard .heard-body b { font-weight: 600; }
+  .heard .heard-body .footnote { display: block; margin-top: 18px; font-family: 'Roboto', sans-serif; font-size: 13px; color: #888; line-height: 1.5; }
+  @media (max-width: 900px) { .heard { grid-template-columns: 1fr; gap: 20px; } .heard .heard-body { padding-left: 32px; font-size: 18px; } }
+
+  .personas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 40px 0; }
+  .persona { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 22px; }
+  .persona-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em; margin-bottom: 14px; text-transform: uppercase; }
+  .persona-badge.p1 { background: var(--m-primary-container); color: var(--m-on-primary-container); }
+  .persona-badge.p2 { background: #EADDFF; color: #21005D; }
+  .persona-badge.p3 { background: #FFD8E4; color: #31111D; }
+  .persona-name { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .persona-row { font-size: 13px; line-height: 1.6; color: #666; margin-bottom: 4px; }
+  .persona-row b { color: #1a1a1a; font-weight: 500; }
+  .persona-quote { font-size: 12px; color: #999; margin-top: 12px; font-style: italic; }
+
+  /* Screens block */
+  .screens-block { background: #fff; margin: 60px 0; border-radius: 20px; padding: 48px 40px; border: 1px solid #eee; }
+  .screens-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #666; font-weight: 600; margin: 8px 0 22px; }
+  .screens-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; justify-items: center; }
+
+  .caption { font-size: 12px; color: #666; margin-top: 14px; max-width: 260px; line-height: 1.5; text-align: left; }
+  .caption b { color: #1a1a1a; font-weight: 600; }
+
+  /* ============= PHONE (Material 3), reused from Mobile Screens.dc.html ============= */
+  .phone { width: 280px; height: 600px; border-radius: 40px; background: #101014; padding: 10px; box-shadow: 0 24px 48px rgba(20,25,55,.14), 0 2px 4px rgba(20,25,55,.06); position: relative; flex-shrink: 0; }
+  .phone-inner { width: 100%; height: 100%; border-radius: 32px; background: var(--m-surface); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .phone .notch { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 76px; height: 22px; border-radius: 12px; background: #101014; z-index: 5; }
+  .status { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 4px; font-size: 11px; font-weight: 500; padding-top: 16px; }
+  .status .icons { display: inline-flex; gap: 4px; align-items: center; }
+  .status .icons .material-icons-outlined { font-size: 13px; }
+  .appbar { display: flex; align-items: center; gap: 4px; padding: 8px 4px 6px; }
+  .appbar .icon-btn { width: 34px; height: 34px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; color: var(--m-on-surface); cursor: pointer; }
+  .appbar .icon-btn .material-icons-outlined { font-size: 18px; }
+  .appbar .title { font-size: 14px; font-weight: 500; flex: 1; }
+  .appbar .step-count { font-size: 11px; color: var(--m-on-surface-variant); font-variant-numeric: tabular-nums; padding-right: 8px; }
+  .progress { height: 3px; background: var(--m-surface-container-high); }
+  .progress .fill { height: 100%; background: var(--m-primary); }
+  .content { flex: 1; padding: 14px 16px 6px; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: none; }
+  .content::-webkit-scrollbar { display: none; }
+  .headline { font-size: 19px; line-height: 1.2; letter-spacing: -.01em; font-weight: 400; margin-bottom: 4px; }
+  .headline b { color: var(--m-primary); font-weight: 500; }
+  .support { font-size: 12px; line-height: 1.45; color: var(--m-on-surface-variant); margin-bottom: 14px; }
+
+  .sel-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--m-outline-variant); background: var(--m-surface-container-lowest); margin-bottom: 8px; }
+  .sel-card.selected { border-color: var(--m-primary); background: var(--m-primary-container); }
+  .sel-card .radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--m-outline); flex-shrink: 0; position: relative; }
+  .sel-card.selected .radio { border-color: var(--m-primary); }
+  .sel-card.selected .radio:after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: var(--m-primary); }
+  .sel-card .leading-icon { width: 30px; height: 30px; border-radius: 50%; background: var(--m-surface-container-high); display: inline-flex; align-items: center; justify-content: center; color: var(--m-on-surface-variant); flex-shrink: 0; }
+  .sel-card .leading-icon .material-icons-outlined { font-size: 16px; }
+  .sel-card.selected .leading-icon { background: rgba(255,255,255,.6); color: var(--m-primary); }
+  .sel-card .body { flex: 1; min-width: 0; }
+  .sel-card .b-title { font-size: 13px; font-weight: 500; }
+  .sel-card .b-meta { font-size: 11px; color: var(--m-on-surface-variant); margin-top: 1px; }
+  .sel-card .trailing-badge { font-size: 10px; padding: 3px 8px; border-radius: 999px; background: var(--m-surface-container-high); color: var(--m-on-surface-variant); font-weight: 500; }
+  .sel-card.selected .trailing-badge { background: var(--m-primary); color: var(--m-on-primary); }
+
+  .actions { display: flex; gap: 10px; align-items: center; padding: 12px 16px 18px 16px; background: var(--m-surface); border-top: 1px solid var(--m-outline-variant); box-sizing: border-box; box-shadow: 0 -6px 12px -8px rgba(20,25,55,.08); }
+  .btn { height: 44px; padding: 0 20px; border-radius: 22px; border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 500; letter-spacing: .01em; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: background .15s var(--easing), box-shadow .15s var(--easing); }
+  .btn.filled { background: var(--m-primary); color: #fff; flex: 1 1 auto; min-width: 0; box-shadow: 0 1px 2px rgba(11,87,208,.24); }
+  .btn.filled:disabled { background: rgba(28,27,31,.12); color: rgba(28,27,31,.38); cursor: not-allowed; box-shadow: none; }
+  .btn.text { background: transparent; color: var(--m-primary); flex: 0 0 auto; padding: 0 14px; }
+  .btn.filled.solo { flex: 0 1 220px; margin: 0 auto; }
+  .btn .material-icons-outlined { font-size: 18px; }
+  .helper-under-btn { font-size: 10px; color: var(--m-on-surface-variant); padding: 0 16px 8px; margin-top: -4px; background: var(--m-surface); text-align: right; }
+  .helper-under-btn.err { color: var(--m-error); }
+
+  .tf { position: relative; border: 1px solid var(--m-outline); border-radius: 6px; padding: 12px 12px 8px; margin-bottom: 6px; }
+  .tf.focus { border-color: var(--m-primary); border-width: 2px; padding: 11px 11px 7px; }
+  .tf.error { border-color: var(--m-error); }
+  .tf .lab { position: absolute; top: -7px; left: 8px; font-size: 10px; background: var(--m-surface); padding: 0 5px; color: var(--m-on-surface-variant); }
+  .tf.focus .lab { color: var(--m-primary); }
+  .tf.error .lab { color: var(--m-error); }
+  .tf .val { font-size: 12px; color: var(--m-on-surface); }
+  .tf .val.ph { color: var(--m-on-surface-variant); }
+  .tf .helper { font-size: 10px; color: var(--m-on-surface-variant); margin-top: 4px; }
+  .tf .helper.err { color: var(--m-error); }
+
+  .chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 4px; border-radius: 6px; background: var(--m-surface-container-high); font-size: 11px; color: var(--m-on-surface); }
+  .chip .av { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; color: #fff; }
+  .chip .x { color: var(--m-on-surface-variant); font-size: 12px; cursor: pointer; }
+  .chip.error { background: var(--m-error-container); color: var(--m-on-error-container); }
+  .chip.ok { background: var(--m-success-container); color: var(--m-on-success-container); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .banner { display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 11px; line-height: 1.4; align-items: flex-start; margin-bottom: 10px; }
+  .banner.info { background: var(--m-primary-container); color: var(--m-on-primary-container); }
+  .banner.warn { background: var(--m-warning-container); color: #4B3800; }
+  .banner.error { background: var(--m-error-container); color: var(--m-on-error-container); }
+  .banner.success { background: var(--m-success-container); color: var(--m-on-success-container); }
+  .banner .material-icons-outlined { font-size: 16px; flex-shrink: 0; }
+
+  .li { display: flex; align-items: center; gap: 10px; padding: 8px 2px; }
+  .li + .li { border-top: 1px solid var(--m-outline-variant); }
+  .av-md { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 500; font-size: 11px; flex-shrink: 0; }
+  .li .body { flex: 1; min-width: 0; }
+  .li .b-title { font-size: 12px; font-weight: 500; }
+  .li .b-support { font-size: 10px; color: var(--m-on-surface-variant); margin-top: 1px; }
+  .role-pill { font-size: 10px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--m-outline-variant); color: var(--m-on-surface-variant); font-weight: 500; }
+  .role-pill.owner { color: var(--m-primary); border-color: var(--m-primary); background: var(--m-primary-container); }
+
+  .home-ind { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 100px; height: 3px; border-radius: 2px; background: var(--m-on-surface); opacity: .3; }
+
+  .segmented { display: inline-flex; border: 1px solid var(--m-outline); border-radius: 16px; overflow: hidden; }
+  .segmented .seg { padding: 6px 10px; font-size: 11px; font-weight: 500; color: var(--m-on-surface); cursor: pointer; border-right: 1px solid var(--m-outline); background: transparent; }
+  .segmented .seg:last-child { border-right: 0; }
+  .segmented .seg.active { background: var(--m-secondary-container); color: #061A45; }
+
+  .switch { width: 34px; height: 20px; border-radius: 999px; background: var(--m-surface-container-highest); border: 2px solid var(--m-outline); position: relative; flex-shrink: 0; }
+  .switch:after { content: ''; position: absolute; width: 10px; height: 10px; background: var(--m-outline); border-radius: 50%; top: 3px; left: 3px; }
+  .switch.on { background: var(--m-primary); border-color: var(--m-primary); }
+  .switch.on:after { background: #fff; width: 14px; height: 14px; top: 1px; left: 16px; }
+
+  .checkbox { width: 16px; height: 16px; border: 2px solid var(--m-outline); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .checkbox.checked { background: var(--m-primary); border-color: var(--m-primary); color: #fff; }
+  .checkbox.checked .material-icons-outlined { font-size: 12px; }
+
+  .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--m-outline-variant); border-top-color: var(--m-primary); animation: spin 1s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .skel { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--m-surface-container-high) 0%, var(--m-surface-container-highest) 50%, var(--m-surface-container-high) 100%); background-size: 200% 100%; animation: shimmer 1.5s linear infinite; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  .snackbar { position: absolute; bottom: 72px; left: 12px; right: 12px; background: #322F35; color: #F5EFF7; padding: 10px 12px; border-radius: 6px; font-size: 11px; display: flex; align-items: center; gap: 10px; box-shadow: 0 3px 8px rgba(0,0,0,.15); }
+  .snackbar .action { color: #B4C5FF; font-weight: 500; margin-left: auto; cursor: pointer; text-transform: uppercase; font-size: 10px; letter-spacing: .04em; }
+
+  .bs-scrim { position: absolute; inset: 0; background: var(--m-scrim); }
+  .bs { position: absolute; left: 0; right: 0; bottom: 0; background: var(--m-surface-container-low); border-radius: 22px 22px 0 0; padding: 8px 16px 16px; }
+  .bs .drag { width: 28px; height: 3px; background: var(--m-outline); border-radius: 2px; margin: 0 auto 12px; opacity: .5; }
+  .bs h4 { font-size: 16px; font-weight: 500; margin: 0 0 4px; }
+  .bs p { font-size: 12px; color: var(--m-on-surface-variant); line-height: 1.4; margin: 0 0 12px; }
+
+  .fab { position: absolute; bottom: 20px; right: 16px; width: 44px; height: 44px; border-radius: 14px; background: var(--m-primary-container); color: var(--m-on-primary-container); box-shadow: 0 3px 6px rgba(0,0,0,.15); display: inline-flex; align-items: center; justify-content: center; }
+  .fab .material-icons-outlined { font-size: 20px; }
+  .diff-add { background: color-mix(in oklab, var(--m-success-container) 80%, transparent); padding: 0 3px; border-radius: 2px; }
+
+  .annotation { font-size: 13px; color: #888; margin: 30px 0 0; padding-top: 20px; border-top: 1px solid #eee; font-style: italic; }
+  .annotation b { color: #1a1a1a; font-style: normal; font-weight: 600; }
+
+  /* Results / lessons */
+  .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin: 40px 0; padding: 40px 0; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
+  .comparison h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; font-family: 'Fraunces', serif; }
+  .comparison ul { list-style: none; padding: 0; margin: 0; }
+  .comparison li { font-size: 15px; line-height: 1.8; margin-bottom: 10px; color: #555; padding-left: 20px; position: relative; }
+  .comparison li:before { content: '→'; position: absolute; left: 0; color: #999; }
+  .result-section { background: #fff3ed; padding: 80px 40px; margin: 80px 0; border-radius: 20px; }
+  .result-grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; text-align: center; }
+  .result-num { font-family: 'Fraunces', serif; font-size: 56px; font-weight: 600; color: #1a1a1a; line-height: 1; margin-bottom: 10px; }
+  .result-label { font-size: 14px; color: #666; line-height: 1.6; }
+  .lesson { margin-bottom: 40px; }
+  .lessons-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 56px; margin-top: 40px; }
+  .lessons-grid .lesson { margin-bottom: 0; }
+  .lessons-grid .lesson p.body { max-width: none; }
+  .lesson-num { font-size: 12px; font-weight: 700; color: var(--m-primary); text-transform: uppercase; margin-bottom: 6px; letter-spacing: .08em; }
+
+  /* Heuristic table */
+  .h-eval { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; margin: 30px 0; overflow: hidden; }
+  .h-eval-row { display: grid; grid-template-columns: 60px 1fr 1fr 90px; gap: 0; border-bottom: 1px solid #eee; }
+  .h-eval-row:last-child { border-bottom: 0; }
+  .h-eval-row.head { background: #fafafa; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #666; font-weight: 600; }
+  .h-eval-row > div { padding: 16px 18px; font-size: 13px; line-height: 1.5; }
+  .h-eval-row .h-title { font-weight: 600; color: #1a1a1a; }
+  .h-eval-row .h-sub { font-size: 11px; color: #888; margin-top: 3px; font-weight: 400; }
+  .sev { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .sev.pass { background: var(--m-success-container); color: var(--m-on-success-container); }
+  .sev.minor { background: var(--m-warning-container); color: #4B3800; }
+  .sev.major { background: var(--m-error-container); color: var(--m-on-error-container); }
+
+  .fix-badge { display: inline-block; background: var(--m-success-container); color: var(--m-on-success-container); font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-left: 6px; vertical-align: 2px; }
+  .fix-list { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px 24px; margin: 24px 0; }
+  .fix-list li { font-size: 14px; line-height: 1.7; color: #444; margin-bottom: 8px; }
+  .fix-list li b { color: #1a1a1a; font-weight: 600; }
+
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: center; margin-bottom: 20px; }
+  .hero-copy h1.doc { margin-bottom: 24px; }
+  .hero-copy .subtitle { margin-bottom: 28px; }
+  .hero-copy .meta { margin-bottom: 0; }
+  .hero-art { display: flex; justify-content: flex-end; }
+  .hero-art svg { width: 100%; max-width: 560px; height: auto; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero-art { justify-content: flex-start; } }
+
+  /* Web browser mock */
+  .browser { background: #fff; border: 1px solid #e5e5e5; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(20,25,55,.08); margin: 20px 0 8px; }
+  .browser-chrome { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #f4f2f6; border-bottom: 1px solid #e5e5e5; }
+  .browser-chrome .lights { display: flex; gap: 6px; }
+  .browser-chrome .lights span { width: 11px; height: 11px; border-radius: 50%; }
+  .browser-chrome .url { flex: 1; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 6px 14px; font-size: 12px; color: #666; font-family: 'Roboto Mono', monospace; text-align: center; }
+  .app-shell { display: grid; grid-template-columns: 220px 1fr 260px; min-height: 620px; background: var(--m-surface); }
+  .app-shell.narrow { grid-template-columns: 220px 1fr; }
+  .side { padding: 22px 18px; border-right: 1px solid var(--m-outline-variant); background: var(--m-surface-container-low); }
+  .side .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--m-primary); }
+  .brand-name { font-weight: 600; font-size: 15px; }
+  .side-title { font-size: 10px; letter-spacing: .12em; color: var(--m-on-surface-variant); font-weight: 600; margin: 8px 8px 10px; }
+  .side-step { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border-radius: 10px; font-size: 13px; color: var(--m-on-surface-variant); line-height: 1.35; }
+  .side-step .n { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--m-outline-variant); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; background: #fff; margin-top: 1px; }
+  .side-step.done { color: #1a1a1a; }
+  .side-step.done .n { background: var(--m-primary); border-color: var(--m-primary); color: #fff; }
+  .side-step.current { background: var(--m-primary-container); color: var(--m-on-primary-container); }
+  .side-step.current .n { background: var(--m-primary); color: #fff; border-color: var(--m-primary); }
+  .side-step .s-meta { font-size: 11px; color: var(--m-on-surface-variant); margin-top: 2px; text-transform: none; letter-spacing: 0; line-height: 1.35; }
+  .web-main { padding: 28px 32px; overflow: hidden; min-width: 0; }
+  .web-crumb { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--m-on-surface-variant); }
+  .web-main h3.web { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600; letter-spacing: -.01em; margin: 8px 0 6px; line-height: 1.1; }
+  .web-main .web-lead { font-size: 14px; color: var(--m-on-surface-variant); max-width: 520px; margin-bottom: 22px; line-height: 1.5; }
+  .aside { padding: 28px 20px; background: var(--m-surface-container-low); border-left: 1px solid var(--m-outline-variant); min-width: 0; }
+  .aside h5 { font-size: 10px; letter-spacing: .12em; color: var(--m-on-surface-variant); text-transform: uppercase; margin-bottom: 10px; font-weight: 600; }
+  .aside .a-card { background: #fff; border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+  .aside .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed var(--m-outline-variant); }
+  .aside .kv:last-child { border-bottom: 0; }
+  .aside .kv .k { color: var(--m-on-surface-variant); }
+  .aside .kv .v { color: #1a1a1a; font-weight: 500; }
+  .web-actions { display: flex; justify-content: space-between; align-items: center; padding: 16px 32px; border-top: 1px solid var(--m-outline-variant); background: var(--m-surface); flex-wrap: wrap; gap: 10px; }
+  .web-actions .save { font-size: 12px; color: var(--m-on-surface-variant); display: flex; align-items: center; gap: 8px; }
+  .web-btn { height: 40px; padding: 0 22px; border-radius: 20px; font-weight: 500; font-size: 13px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; white-space: nowrap; }
+  .web-btn.filled { background: var(--m-primary); color: #fff; }
+  .web-btn.text { background: transparent; color: var(--m-primary); }
+  .web-btn.outlined { background: transparent; color: var(--m-primary); border: 1px solid var(--m-outline); }
+  .web-btn .material-icons-outlined { font-size: 16px; }
+  .idp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .idp { border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 14px; background: #fff; cursor: pointer; position: relative; }
+  .idp.active { border-color: var(--m-primary); background: var(--m-primary-container); border-width: 2px; padding: 13px; }
+  .idp .logo { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #fff; margin-bottom: 8px; }
+  .idp .nm { font-size: 13px; font-weight: 500; }
+  .idp .sub { font-size: 11px; color: var(--m-on-surface-variant); }
+  .web-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-bottom: 20px; }
+  .web-input { border: 1px solid var(--m-outline-variant); border-radius: 8px; padding: 10px 12px; background: #fff; }
+  .web-input .lab { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--m-on-surface-variant); }
+  .web-input .val { font-size: 13px; margin-top: 4px; color: #1a1a1a; font-family: 'Roboto Mono', monospace; word-break: break-all; }
+  .rv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rv-card { border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 18px; background: #fff; }
+  .rv-card .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .rv-card .hd h6 { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--m-on-surface-variant); margin: 0; font-weight: 600; }
+  .rv-card .edit { font-size: 12px; color: var(--m-primary); cursor: pointer; font-weight: 500; }
+  .rv-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--m-outline-variant); }
+  .rv-row:last-child { border-bottom: 0; }
+  .rv-row .k { color: var(--m-on-surface-variant); }
+  .rv-row .v { color: #1a1a1a; font-weight: 500; }
+  .matrix { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border: 1px solid var(--m-outline-variant); border-radius: 10px; overflow: hidden; }
+  .matrix th, .matrix td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--m-outline-variant); }
+  .matrix th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--m-on-surface-variant); background: var(--m-surface-container-low); font-weight: 600; }
+  .matrix td.mid, .matrix th.mid { text-align: center; }
+  .dot-check { display: inline-block; width: 18px; height: 18px; border-radius: 5px; background: var(--m-primary); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  .dot-partial { display: inline-block; width: 18px; height: 18px; border-radius: 5px; background: var(--m-warning-container); border: 1px solid var(--m-warning); color: #4B3800; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+  .dot-empty { display: inline-block; width: 18px; height: 18px; border-radius: 5px; border: 1px dashed var(--m-outline-variant); }
+  .web-banner { display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.4; margin-top: 18px; }
+  .web-banner.info { background: var(--m-primary-container); color: var(--m-on-primary-container); }
+  .web-banner .material-icons-outlined { font-size: 20px; flex-shrink: 0; }
+
+</style>
+<template id="__bundler_thumbnail">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#0B57D0"/>
+  <rect x="42" y="34" width="116" height="132" rx="18" fill="#FDFBFF"/>
+  <rect x="54" y="52" width="60" height="8" rx="3" fill="#0B57D0"/>
+  <rect x="54" y="68" width="92" height="6" rx="3" fill="#C4C6D0"/>
+  <rect x="54" y="82" width="80" height="6" rx="3" fill="#C4C6D0"/>
+  <rect x="54" y="104" width="92" height="20" rx="10" fill="#0B57D0"/>
+  <rect x="54" y="132" width="92" height="20" rx="10" fill="#ECE6EE"/>
+</svg>
+</template>
+
+<style>
+  /* Portfolio shell — layered on top of the case study styles below, no overrides to existing content */
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body { padding-top: 72px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  /* Nav */
+  .pf-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 14px 0; background: rgba(250,250,250,.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid transparent; transition: border-color .3s ease, background .3s ease; }
+  .pf-nav.scrolled { border-bottom-color: #e5e5e5; background: rgba(250,250,250,.94); }
+  .pf-nav-inner { max-width: 1440px; margin: 0 auto; padding: 0 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .pf-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: #1a1a1a; text-decoration: none; letter-spacing: -.01em; font-family: 'Roboto', sans-serif; }
+  .pf-brand:hover { color: #1a1a1a; }
+  .pf-brand-mark { width: 26px; height: 26px; border-radius: 6px; background: linear-gradient(135deg, #0B57D0, #715573, #B54780); }
+  .pf-links { display: flex; align-items: center; gap: 2px; }
+  .pf-link { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #555; text-decoration: none; transition: color .2s ease, background .2s ease; font-family: 'Roboto', sans-serif; }
+  .pf-link:hover { color: #0B57D0; background: rgba(11,87,208,.06); }
+  .pf-cta { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; background: #0B57D0; text-decoration: none; letter-spacing: .01em; font-family: 'Roboto', sans-serif; transition: background .18s ease; }
+  .pf-cta:hover { background: #001D35; color: #fff; }
+  .pf-toggle { display: none; background: transparent; border: 1px solid #d5d3d0; border-radius: 8px; width: 40px; height: 40px; color: #1a1a1a; cursor: pointer; align-items: center; justify-content: center; font: inherit; }
+  .pf-toggle .material-icons-outlined { font-size: 22px; }
+
+  /* Reveal animation */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.2,0,0,1), transform .7s cubic-bezier(.2,0,0,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.d1 { transition-delay: .08s; }
+  .reveal.d2 { transition-delay: .16s; }
+  .reveal.d3 { transition-delay: .24s; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
+  /* CTA / contact block appended after case study */
+  .pf-cta-section { max-width: 1440px; margin: 0 auto; padding: 100px 56px 120px; text-align: center; position: relative; overflow: hidden; }
+  .pf-cta-section:before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(11,87,208,.06) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+  .pf-cta-inner { position: relative; z-index: 1; }
+  .pf-cta-eyebrow { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #0B57D0; font-weight: 700; margin-bottom: 20px; }
+  .pf-cta-headline { font-family: 'Fraunces', serif; font-size: clamp(36px, 5.5vw, 64px); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; margin: 0 0 20px; color: #1a1a1a; }
+  .pf-cta-headline em { font-style: italic; color: #0B57D0; }
+  .pf-cta-lede { font-size: 18px; color: #666; line-height: 1.6; max-width: 640px; margin: 0 auto 40px; }
+  .pf-cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .pf-btn { height: 52px; padding: 0 28px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: .01em; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; transition: all .18s ease; border: none; font-family: 'Roboto', sans-serif; cursor: pointer; }
+  .pf-btn.primary { background: #0B57D0; color: #fff; box-shadow: 0 2px 8px rgba(11,87,208,.24); }
+  .pf-btn.primary:hover { background: #001D35; color: #fff; transform: translateY(-2px); }
+  .pf-btn.ghost { background: transparent; color: #1a1a1a; border: 1px solid #d5d3d0; }
+  .pf-btn.ghost:hover { border-color: #0B57D0; color: #0B57D0; }
+  .pf-btn .material-icons-outlined { font-size: 20px; }
+
+  /* Footer */
+  .pf-footer { max-width: 1440px; margin: 0 auto; padding: 40px 56px 60px; border-top: 1px solid #e5e5e5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #999; font-family: 'Roboto', sans-serif; }
+  .pf-footer .brand-lock { display: flex; align-items: center; gap: 10px; color: #1a1a1a; font-weight: 600; }
+  .pf-footer .brand-lock .pf-brand-mark { width: 20px; height: 20px; }
+  .pf-footer a { color: #666; }
+  .pf-footer a:hover { color: #0B57D0; }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .pf-nav-inner { padding: 0 24px; }
+    .pf-links { gap: 0; }
+    .pf-link { padding: 8px 10px; }
+  }
+  @media (max-width: 900px) {
+    body { padding-top: 68px; }
+    .pf-nav-inner { padding: 0 20px; }
+    .pf-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fafafa; border-bottom: 1px solid #e5e5e5; flex-direction: column; padding: 12px 20px 20px; gap: 0; align-items: stretch; }
+    .pf-links.open { display: flex; }
+    .pf-link { padding: 12px 14px; font-size: 15px; }
+    .pf-cta { text-align: center; margin-top: 8px; }
+    .pf-toggle { display: inline-flex; }
+    .pf-cta-section, .pf-footer { padding-left: 24px; padding-right: 24px; }
+    .pf-footer { flex-direction: column; align-items: flex-start; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="pf-nav" id="pfNav">
+  <div class="pf-nav-inner">
+    <a href="#top" class="pf-brand">
+      <span class="pf-brand-mark"></span>
+      <span>The Onboarding Rewrite</span>
+    </a>
+    <div class="pf-links" id="pfLinks">
+      <a class="pf-link" href="#problem">Problem</a>
+      <a class="pf-link" href="#personas">Personas</a>
+      <a class="pf-link" href="#mobile">Mobile</a>
+      <a class="pf-link" href="#desktop">Desktop</a>
+      <a class="pf-link" href="#results">Results</a>
+      <a class="pf-link" href="#lessons">Lessons</a>
+    </div>
+    <button class="pf-toggle" id="pfToggle" aria-label="Menu"><span class="material-icons-outlined">menu</span></button>
+  </div>
+</nav>
+
+<div class="section" id="top">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1 class="doc">The onboarding rewrite</h1>
+      <p class="subtitle">Notes from a redesign I led. We rebuilt sign-up for an engineering product used by both four-person field crews and 200-seat plant engineering teams. Neither group was happy with what we had, and the numbers said as much.</p>
+      <p class="meta">UX Design · Enterprise SaaS onboarding</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 560 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pathA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0B57D0"/><stop offset="1" stop-color="#4285F4"/>
+          </linearGradient>
+          <linearGradient id="pathB" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0B57D0"/><stop offset="1" stop-color="#715573"/>
+          </linearGradient>
+          <linearGradient id="pathC" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#0B57D0"/><stop offset="1" stop-color="#B54780"/>
+          </linearGradient>
+        </defs>
+
+        <!-- soft background blob -->
+        <ellipse cx="420" cy="260" rx="170" ry="170" fill="#D3E3FD" opacity=".55"/>
+        <circle cx="140" cy="90" r="6" fill="#0B57D0" opacity=".2"/>
+        <circle cx="510" cy="440" r="4" fill="#0B57D0" opacity=".35"/>
+        <circle cx="70" cy="420" r="5" fill="#715573" opacity=".3"/>
+
+        <!-- Router node (start) -->
+        <g>
+          <circle cx="90" cy="240" r="34" fill="#ffffff" stroke="#0B57D0" stroke-width="2"/>
+          <circle cx="90" cy="240" r="10" fill="#0B57D0"/>
+          <text x="90" y="296" text-anchor="middle" font-family="Roboto, sans-serif" font-size="11" fill="#44474E" letter-spacing="1.2">START</text>
+        </g>
+
+        <!-- 3 branching paths -->
+        <path d="M 124 240 C 220 240, 260 110, 380 110" fill="none" stroke="url(#pathA)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 124 240 C 240 240, 300 240, 380 240" fill="none" stroke="url(#pathB)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 124 240 C 220 240, 260 380, 380 380" fill="none" stroke="url(#pathC)" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- dotted secondary reroute (undo) -->
+        <path d="M 380 240 C 340 240, 320 200, 200 200" fill="none" stroke="#0B57D0" stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
+
+        <!-- Persona endpoints as mini screens -->
+        <g transform="translate(378 76)">
+          <rect x="0" y="0" width="120" height="68" rx="12" fill="#ffffff" stroke="#C4C6D0"/>
+          <rect x="12" y="12" width="96" height="6" rx="3" fill="#0B57D0"/>
+          <rect x="12" y="24" width="70" height="4" rx="2" fill="#C4C6D0"/>
+          <rect x="12" y="36" width="84" height="4" rx="2" fill="#C4C6D0"/>
+          <rect x="12" y="50" width="44" height="10" rx="5" fill="#0B57D0"/>
+          <text x="60" y="84" text-anchor="middle" font-family="Roboto, sans-serif" font-size="11" font-weight="500" fill="#1B1B1F">Sarah</text>
+          <text x="60" y="98" text-anchor="middle" font-family="Roboto, sans-serif" font-size="10" fill="#74777F">3 screens</text>
+        </g>
+        <g transform="translate(378 206)">
+          <rect x="0" y="0" width="120" height="68" rx="12" fill="#ffffff" stroke="#C4C6D0"/>
+          <rect x="12" y="12" width="96" height="6" rx="3" fill="#715573"/>
+          <rect x="12" y="24" width="80" height="4" rx="2" fill="#C4C6D0"/>
+          <rect x="12" y="36" width="64" height="4" rx="2" fill="#C4C6D0"/>
+          <rect x="12" y="50" width="44" height="10" rx="5" fill="#715573"/>
+          <text x="60" y="84" text-anchor="middle" font-family="Roboto, sans-serif" font-size="11" font-weight="500" fill="#1B1B1F">Marcus</text>
+          <text x="60" y="98" text-anchor="middle" font-family="Roboto, sans-serif" font-size="10" fill="#74777F">5 steps</text>
+        </g>
+        <g transform="translate(378 346)">
+          <rect x="0" y="0" width="120" height="68" rx="12" fill="#ffffff" stroke="#C4C6D0"/>
+          <rect x="12" y="12" width="96" height="6" rx="3" fill="#B54780"/>
+          <rect x="12" y="24" width="88" height="4" rx="2" fill="#C4C6D0"/>
+          <rect x="12" y="36" width="70" height="4" rx="2" fill="#C4C6D0"/>
+          <rect x="12" y="50" width="44" height="10" rx="5" fill="#B54780"/>
+          <text x="60" y="84" text-anchor="middle" font-family="Roboto, sans-serif" font-size="11" font-weight="500" fill="#1B1B1F">Priya</text>
+          <text x="60" y="98" text-anchor="middle" font-family="Roboto, sans-serif" font-size="10" fill="#74777F">review, edit</text>
+        </g>
+
+        <!-- dot markers on paths -->
+        <circle cx="250" cy="170" r="5" fill="#0B57D0"/>
+        <circle cx="250" cy="240" r="5" fill="#715573"/>
+        <circle cx="250" cy="320" r="5" fill="#B54780"/>
+      </svg>
+    </div>
+  </div>
+
+  <h2 class="doc" id="problem">The problem</h2>
+  <p class="body">Eight screens. Same eight for everyone. Nearly half the engineers who started sign-up bailed at step four, the compliance one, before they'd seen a single feature. Our biggest customer told me their controls team spent twenty minutes on it. Field engineers said they spent twenty minutes and gave up.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">43%</div><div class="stat-label">bailed at step 4</div></div>
+    <div class="stat"><div class="stat-num">18 min</div><div class="stat-label">median setup time</div></div>
+    <div class="stat"><div class="stat-num">31%</div><div class="stat-label">still incomplete after 24h</div></div>
+    <div class="stat"><div class="stat-num">40%</div><div class="stat-label">redid setup within an hour</div></div>
+  </div>
+
+  <div class="heard">
+    <div class="heard-eyebrow">What we heard<span>Over and over.</span></div>
+    <div class="heard-body">People were being asked to make choices without knowing what those choices actually did. And once they'd chosen, they were stuck.<span class="footnote">When I pulled support tickets from the previous quarter, 40% of new workspaces were reconfigured within an hour of setup, meaning we were, in effect, making everyone do it twice.</span></div>
+  </div>
+
+  <h2 class="doc" id="personas">Three people we kept designing for</h2>
+  <div class="personas">
+    <div class="persona">
+      <span class="persona-badge p1">Field engineer</span>
+      <div class="persona-name">Anders</div>
+      <div class="persona-row"><b>Context:</b> Lead engineer, 4-person survey crew</div>
+      <div class="persona-row"><b>Goal:</b> get his crew on the platform before the inspection window</div>
+      <div class="persona-row"><b>Pain:</b> half the setup doesn't apply to a field team</div>
+      <div class="persona-quote">"I need to be in a hardhat, not a form."</div>
+    </div>
+    <div class="persona">
+      <span class="persona-badge p2">Controls engineer</span>
+      <div class="persona-name">Marcus</div>
+      <div class="persona-row"><b>Context:</b> Controls lead, 200-seat rollout at a rail operator</div>
+      <div class="persona-row"><b>Goal:</b> tie SSO to the corporate directory before anything else</div>
+      <div class="persona-row"><b>Pain:</b> forced to create a workspace to reach the SSO screen</div>
+      <div class="persona-quote">"I need SSO first or I can't roll this out."</div>
+    </div>
+    <div class="persona">
+      <span class="persona-badge p3">Ops supervisor</span>
+      <div class="persona-name">Priya</div>
+      <div class="persona-row"><b>Context:</b> Plant ops supervisor, 25 in-house engineers &amp; a dozen contractors</div>
+      <div class="persona-row"><b>Goal:</b> get roles right the first time</div>
+      <div class="persona-row"><b>Pain:</b> last tool she set up took two weeks to unpick</div>
+      <div class="persona-quote">"Just let me see it before I hit submit."</div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================== SCREENS =========================== -->
+<div class="section wide">
+  <h2 class="doc" id="mobile" style="margin-top:20px;">The mobile flow, screen by screen</h2>
+  <p class="body">We stopped trying to build one perfect flow and built three. The first screen, the team-size question, is the router; every screen after adapts. What follows is what shipped in v2 after five weeks of prototyping and two rounds of moderated testing.</p>
+
+  <!-- Sarah -->
+  <div class="screens-block">
+    <div class="screens-label">Anders's path, field crew, three screens</div>
+    <div class="screens-row">
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">close</span></div><div class="title">Set up workspace</div><span class="step-count">1 / 3</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:33%;"></div></div>
+          <div class="content">
+            <div class="headline">How many are <b>you</b>?</div>
+            <div class="support">Picks the right depth of setup. You can invite more anytime.</div>
+            <div class="sel-card selected"><div class="radio"></div><div class="leading-icon"><span class="material-icons-outlined">group</span></div><div class="body"><div class="b-title">Just me &amp; a few</div><div class="b-meta">1–10 people</div></div><div class="trailing-badge">5 min</div></div>
+            <div class="sel-card"><div class="radio"></div><div class="leading-icon"><span class="material-icons-outlined">groups</span></div><div class="body"><div class="b-title">A team or department</div><div class="b-meta">11–50 · roles &amp; groups</div></div><div class="trailing-badge">8 min</div></div>
+            <div class="sel-card"><div class="radio"></div><div class="leading-icon"><span class="material-icons-outlined">domain</span></div><div class="body"><div class="b-title">Company-wide</div><div class="b-meta">50+ · SSO &amp; compliance</div></div><div class="trailing-badge">12 min</div></div>
+          </div>
+          <div class="actions"><button class="btn text">Back</button><button class="btn filled">Continue<span class="material-icons-outlined">arrow_forward</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>1.1</b> Team size is really the routing question. We hid the segmentation intent under something engineers actually cared about answering.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Invite your team</div><span class="step-count">2 / 3</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:66%;"></div></div>
+          <div class="content">
+            <div class="headline">Bring your team in</div>
+            <div class="support">Paste emails, or import from Google Contacts.</div>
+            <div class="tf focus"><span class="lab">Team emails</span>
+              <div class="chip-row" style="margin-bottom:4px;">
+                <span class="chip"><span class="av" style="background:#0B57D0;">A</span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="8feee3e6eceacfece0e2ffeee1f6a1ece0e2">[email&#160;protected]</a><span class="material-icons-outlined x">close</span></span>
+                <span class="chip"><span class="av" style="background:#715573;">D</span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d5b1b4bbb495b6bab8a5b4bbacfbb6bab8">[email&#160;protected]</a><span class="material-icons-outlined x">close</span></span>
+              </div>
+              <div class="val ph">Type or paste more…</div>
+            </div>
+            <div class="tf" style="display:flex; align-items:center; gap:8px;">
+              <span class="material-icons-outlined" style="color:var(--m-on-surface-variant); font-size:18px;">contacts</span>
+              <div style="flex:1; font-size:12px;">Import from Google Contacts</div>
+              <span class="material-icons-outlined" style="color:var(--m-on-surface-variant); font-size:16px;">chevron_right</span>
+            </div>
+            <div class="banner info"><span class="material-icons-outlined">info</span><div><b>2 invites queued.</b> Sent as one email.</div></div>
+            <div style="font-size:10px; color:var(--m-on-surface-variant); margin:4px 0 4px; letter-spacing:.06em; text-transform:uppercase;">You</div>
+            <div class="li"><div class="av-md" style="background:#0B57D0;">S</div><div class="body"><div class="b-title">Sarah Chen</div><div class="b-support"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="becddfccdfd6feddd1d3cedfd0c790ddd1d3">[email&#160;protected]</a></div></div><span class="role-pill owner">Owner</span></div>
+          </div>
+          <div class="actions"><button class="btn text">Back</button><button class="btn filled">Continue<span class="material-icons-outlined">arrow_forward</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>1.2</b> Invite is the point of onboarding. We tried three versions before landing on chips; the earlier ones had a form modal nobody used.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Review</div><span class="step-count">3 / 3</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:100%;"></div></div>
+          <div class="content">
+            <div class="headline">Take a last look.</div>
+            <div class="support">Nothing sends until you tap Launch.</div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><div style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Workspace</div><span class="material-icons-outlined" style="font-size:16px; color:var(--m-primary);">edit</span></div>
+              <div style="font-size:13px; font-weight:500;">Sarah's Engineering</div>
+              <div style="font-size:11px; color:var(--m-on-surface-variant); margin-top:1px;">company.app/engineering</div>
+            </div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Members · 3</div><span class="material-icons-outlined" style="font-size:16px; color:var(--m-primary);">edit</span></div>
+              <div class="li" style="padding:4px 0;"><div class="av-md" style="background:#0B57D0; width:22px; height:22px; font-size:10px;">S</div><div class="body"><div class="b-title" style="font-size:11px;">Sarah <span style="color:var(--m-on-surface-variant); font-weight:400;">(you)</span></div></div><span class="role-pill owner">Owner</span></div>
+              <div class="li" style="padding:4px 0;"><div class="av-md" style="background:#715573; width:22px; height:22px; font-size:10px;">A</div><div class="body"><div class="b-title" style="font-size:11px;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="62030e0b010722010d0f12030c1b4c010d0f">[email&#160;protected]</a></div></div><span class="role-pill">Editor</span></div>
+              <div class="li" style="padding:4px 0;"><div class="av-md" style="background:#B54780; width:22px; height:22px; font-size:10px;">D</div><div class="body"><div class="b-title" style="font-size:11px;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="37535659567754585a4756594e1954585a">[email&#160;protected]</a></div></div><span class="role-pill">Editor</span></div>
+            </div>
+            <div class="banner info"><span class="material-icons-outlined">schedule</span><div>Reversible for 24 hours after launch.</div></div>
+          </div>
+          <div class="actions"><button class="btn text">Back</button><button class="btn filled">Launch<span class="material-icons-outlined">rocket_launch</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>1.3</b> Review is the thing that killed reconfiguration. Every card jumps you back into its step with the value already filled in. Launch stays reversible for 24 hours.</div>
+      </div>
+
+    </div>
+    <div class="annotation">Anders's flow ended up at three screens. Median completion in on-site testing was 4 minutes 52 seconds; the fastest was 2:14, the slowest 8 minutes, someone typed each email by hand while wearing gloves.</div>
+  </div>
+
+  <!-- States -->
+  <div class="screens-block">
+    <div class="screens-label">Errors, loading, success, the states we used to skip</div>
+    <div class="screens-row">
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Fix 2 emails</div><span class="step-count">2 / 3</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:66%; background:var(--m-error);"></div></div>
+          <div class="content">
+            <div class="banner error"><span class="material-icons-outlined">error_outline</span><div><b>Two blockers.</b> Tap a suggestion below to fix.</div></div>
+            <div class="tf error"><span class="lab">Team emails</span>
+              <div class="chip-row" style="margin-top:2px;">
+                <span class="chip ok"><span class="av" style="background:#1B7340;">A</span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fc9d90959f99bc9f93918c9d9285d29f9391">[email&#160;protected]</a></span>
+                <span class="chip error"><span class="av" style="background:#B3261E;">B</span>bob@<span class="material-icons-outlined x">close</span></span>
+                <span class="chip error"><span class="av" style="background:#B3261E;">C</span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c2a1a3b0aea382a1adafb2a3ecac">[email&#160;protected]</a><span class="material-icons-outlined x">close</span></span>
+              </div>
+              <div class="helper err">Missing domain · unknown TLD</div>
+            </div>
+            <div style="font-size:10px; color:var(--m-on-surface-variant); margin:10px 0 6px; letter-spacing:.06em; text-transform:uppercase;">Suggested fixes</div>
+            <div class="sel-card" style="padding:9px 10px; margin-bottom:6px;"><div class="leading-icon" style="background:var(--m-primary-container); color:var(--m-primary); width:28px; height:28px;"><span class="material-icons-outlined" style="font-size:14px;">auto_fix_high</span></div><div class="body"><div class="b-title" style="font-size:11px;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1a797b68767b5a7975776a7b3474">[email&#160;protected]</a> → carla@<span class="diff-add">company.com</span></div><div class="b-meta">Matches Alice's domain</div></div><div style="font-size:11px; color:var(--m-primary); font-weight:500;">Apply</div></div>
+            <div class="sel-card" style="padding:9px 10px;"><div class="leading-icon" style="width:28px; height:28px;"><span class="material-icons-outlined" style="font-size:14px;">block</span></div><div class="body"><div class="b-title" style="font-size:11px;">Skip bob@ for now</div><div class="b-meta">Add later from Settings</div></div><div style="font-size:11px; color:var(--m-primary); font-weight:500;">Skip</div></div>
+          </div>
+          <div class="actions"><button class="btn text">Back</button><button class="btn filled">Continue with 1<span class="material-icons-outlined">arrow_forward</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>2.1</b> The most useful thing testing taught us: people don't abandon because a screen is hard. They abandon when they're stuck. Every error now names what's wrong and offers a one-tap fix.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Verifying</div><span class="step-count">2 / 3</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:100%; background:linear-gradient(90deg, var(--m-primary-container) 30%, var(--m-primary) 60%, var(--m-primary-container) 90%); animation:shimmer 1.5s linear infinite; background-size:200% 100%;"></div></div>
+          <div class="content">
+            <div class="headline">Checking domains…</div>
+            <div class="support">Usually a second or two.</div>
+            <div class="li" style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;"><div class="spinner"></div><div class="body"><div class="b-title" style="font-size:11px;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bcddd0d5dfd9fcdfd3d1ccddd2c592dfd3d1">[email&#160;protected]</a></div><div class="b-support">Checking domain…</div></div></div>
+            <div class="li" style="border:1px solid var(--m-success); border-radius:10px; padding:10px 12px; margin-bottom:6px; background:var(--m-success-container);"><div style="width:16px; height:16px; border-radius:50%; background:var(--m-success); color:#fff; display:inline-flex; align-items:center; justify-content:center;"><span class="material-icons-outlined" style="font-size:12px;">check</span></div><div class="body"><div class="b-title" style="font-size:11px;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="690d080708290a060419080710470a0604">[email&#160;protected]</a></div><div class="b-support" style="color:var(--m-on-success-container);">Verified · Google Workspace</div></div></div>
+            <div class="li" style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px;"><div class="skel" style="width:16px; height:16px; border-radius:50%;"></div><div class="body" style="min-width:0;"><div class="skel" style="width:70%; margin-bottom:4px;"></div><div class="skel" style="width:45%; height:6px;"></div></div></div>
+            <div style="font-size:10px; color:var(--m-on-surface-variant); margin-top:10px; text-align:center;">You can leave, we'll finish in the background.</div>
+          </div>
+          <div class="actions"><button class="btn text">Cancel</button><button class="btn filled" disabled><div class="spinner" style="border-color:rgba(255,255,255,.3); border-top-color:#fff; width:12px; height:12px;"></div>Verifying</button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>2.2</b> Loading used to be a full-screen spinner that hid everything. Now each item verifies on its own line so you can leave if you want to, the work continues in the background.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn" style="opacity:0;"><span class="material-icons-outlined">close</span></div><div class="title" style="text-align:center;">Complete</div><span class="step-count">Done</span><div class="icon-btn" style="opacity:0;"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:100%; background:var(--m-success);"></div></div>
+          <div class="content" style="align-items:center; text-align:center;">
+            <div style="margin:14px auto 14px;"><div style="width:96px; height:96px; border-radius:50%; background:var(--m-success-container); display:inline-flex; align-items:center; justify-content:center;"><div style="width:66px; height:66px; border-radius:50%; background:var(--m-success); color:#fff; display:inline-flex; align-items:center; justify-content:center;"><span class="material-icons-outlined" style="font-size:34px;">check</span></div></div></div>
+            <div class="headline">You're live.</div>
+            <div class="support" style="margin-bottom:16px;">2 invites sent. Two things to do next.</div>
+            <div style="width:100%; text-align:left;">
+              <div class="li" style="border-top:0; padding:8px 10px; background:var(--m-surface-container-low); border-radius:10px; margin-bottom:5px;"><div class="checkbox"></div><div class="body"><div class="b-title" style="font-size:11px;">Install the mobile app</div></div><div style="font-size:10px; color:var(--m-on-surface-variant);">1 min</div></div>
+              <div class="li" style="border-top:0; padding:8px 10px; background:var(--m-surface-container-low); border-radius:10px; margin-bottom:5px;"><div class="checkbox"></div><div class="body"><div class="b-title" style="font-size:11px;">Import from Notion</div></div><div style="font-size:10px; color:var(--m-on-surface-variant);">optional</div></div>
+              <div class="li" style="border-top:0; padding:8px 10px; background:var(--m-success-container); border-radius:10px;"><div class="checkbox checked"><span class="material-icons-outlined">check</span></div><div class="body"><div class="b-title" style="font-size:11px; text-decoration:line-through; color:var(--m-on-surface-variant);">Invite team</div></div><div style="font-size:10px; color:var(--m-on-success-container);">2 sent</div></div>
+            </div>
+          </div>
+          <div class="actions"><button class="btn filled solo">Open workspace<span class="material-icons-outlined">arrow_forward</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>2.3</b> The old success screen said "Done!" and dropped you into an empty workspace. This one lands with the next thing you'd actually want to do.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Marcus -->
+  <div class="screens-block">
+    <div class="screens-label">Marcus's path, controls engineer, SSO first</div>
+    <div class="screens-row">
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Identity provider</div><span class="step-count">2 / 5</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:40%;"></div></div>
+          <div class="content">
+            <div class="headline">Which IdP does <b>Northwind</b> use?</div>
+            <div class="support">We'll generate metadata for you to paste into your provider.</div>
+            <div class="sel-card selected"><div class="radio"></div><div class="leading-icon" style="background:#D3E3FD; color:#0B57D0; font-weight:700; font-size:11px;">Ok</div><div class="body"><div class="b-title">Okta</div><div class="b-meta">SAML 2.0 · SCIM optional</div></div></div>
+            <div class="sel-card"><div class="radio"></div><div class="leading-icon" style="background:#DAE2F9; color:#00A4EF; font-weight:700; font-size:11px;">M</div><div class="body"><div class="b-title">Microsoft Entra ID</div><div class="b-meta">SAML · SCIM built-in</div></div></div>
+            <div class="sel-card"><div class="radio"></div><div class="leading-icon" style="background:#DAE2F9; color:#4285F4; font-weight:700; font-size:11px;">G</div><div class="body"><div class="b-title">Google Workspace</div><div class="b-meta">OpenID Connect</div></div></div>
+            <div class="sel-card"><div class="radio"></div><div class="leading-icon"><span class="material-icons-outlined">tune</span></div><div class="body"><div class="b-title">Other SAML 2.0</div><div class="b-meta">Bring your own metadata</div></div></div>
+          </div>
+          <div class="actions"><button class="btn text">Back</button><button class="btn filled">Configure Okta<span class="material-icons-outlined">arrow_forward</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>3.1</b> Third try. First version had a free-text field for the provider name; second had a dropdown of forty IdPs. This one, four buttons, won every session.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Paste into Okta</div><span class="step-count">2 / 5</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:40%;"></div></div>
+          <div class="content" style="padding-bottom:0;">
+            <div style="font-size:11px; color:var(--m-on-surface-variant); margin-bottom:8px;">Copy each value into the matching Okta field.</div>
+            <div class="segmented" style="margin-bottom:10px;"><div class="seg active">Metadata</div><div class="seg">Attributes</div><div class="seg">Test</div></div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;"><div style="font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--m-on-surface-variant);">ACS (reply) URL</div><span class="material-icons-outlined" style="font-size:14px; color:var(--m-primary);">content_copy</span></div>
+              <div style="font-family:'Roboto Mono',monospace; font-size:10px; word-break:break-all;">https://app.company.com/sso/saml/nw-7fa2/acs</div>
+            </div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;"><div style="font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--m-on-surface-variant);">Entity ID / Audience</div><span class="material-icons-outlined" style="font-size:14px; color:var(--m-primary);">content_copy</span></div>
+              <div style="font-family:'Roboto Mono',monospace; font-size:10px;">urn:sp:nw-7fa2</div>
+            </div>
+            <div class="banner info" style="align-items:center;"><div class="spinner"></div><div><b>Listening for handshake…</b> Continues automatically once Okta pushes metadata.</div></div>
+            <div style="display:flex; align-items:center; gap:6px; font-size:10px; color:var(--m-on-surface-variant); padding:0 2px;"><span class="material-icons-outlined" style="color:var(--m-warning); font-size:14px;">shield</span><span>Break-glass admin marcus@ enabled</span><div class="switch on" style="margin-left:auto; transform:scale(.75); transform-origin:right center;"></div></div>
+          </div>
+          <div class="actions"><button class="btn text">Save</button><button class="btn filled">Email link<span class="material-icons-outlined">email</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>3.2</b> Marcus told us in interview he'd "never finish this on my phone." So, the "Email link" button. The flow resumes on his laptop; the mobile page stays open, listening.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Compliance</div><span class="step-count">4 / 5</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:80%;"></div></div>
+          <div class="content">
+            <div class="headline">What must apply to <b>Northwind</b>?</div>
+            <div class="support">We'll adjust defaults for retention, audit, and data residency.</div>
+            <div class="sel-card selected"><div class="checkbox checked"><span class="material-icons-outlined">check</span></div><div class="body"><div class="b-title">SOC 2 Type II</div><div class="b-meta">Adds audit log · 1 yr retention</div></div></div>
+            <div class="sel-card selected"><div class="checkbox checked"><span class="material-icons-outlined">check</span></div><div class="body"><div class="b-title">HIPAA</div><div class="b-meta">Requires signed BAA</div></div><span class="material-icons-outlined" style="font-size:14px; color:var(--m-primary);">description</span></div>
+            <div class="sel-card"><div class="checkbox"></div><div class="body"><div class="b-title">GDPR data residency</div><div class="b-meta">Region · EU-West</div></div><span class="material-icons-outlined" style="font-size:16px; color:var(--m-on-surface-variant);">chevron_right</span></div>
+            <div class="banner warn"><span class="material-icons-outlined">warning_amber</span><div><b>HIPAA needs a BAA.</b> Countersign link emailed to marcus@ after launch.</div></div>
+          </div>
+          <div class="actions"><button class="btn text">Back</button><button class="btn filled">Continue<span class="material-icons-outlined">arrow_forward</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>3.3</b> Each option spells out what it actually changes downstream. HIPAA's BAA is the one thing that used to break launches after the fact; we surface it here now instead of two screens later.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Priya -->
+  <div class="screens-block">
+    <div class="screens-label">Priya's path, plant ops, review &amp; deploy</div>
+    <div class="screens-row">
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Review &amp; deploy</div><span class="step-count">5 / 5</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:100%;"></div></div>
+          <div class="content" style="overflow-y:auto;">
+            <div class="headline" style="font-size:17px;">Last look, Priya.</div>
+            <div class="support" style="margin-bottom:10px;">Preview only, nothing sent yet.</div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><div style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Workspace</div><span style="font-size:11px; color:var(--m-primary); font-weight:500;">Edit</span></div>
+              <div style="font-size:12px; font-weight:500;">Marketing · Priya's team</div>
+              <div style="font-size:10px; color:var(--m-on-surface-variant); margin-top:1px;">EU-West · Frankfurt · <span class="diff-add">changed</span></div>
+            </div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><div style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Identity</div><span style="font-size:11px; color:var(--m-primary); font-weight:500;">Edit</span></div>
+              <div style="font-size:12px; font-weight:500;">Google · OIDC</div>
+              <div style="font-size:10px; color:var(--m-on-surface-variant); margin-top:1px;">Enforced for @company.com</div>
+            </div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Team · 24 invites</div><span style="font-size:11px; color:var(--m-primary); font-weight:500;">Edit</span></div>
+              <div style="display:flex;">
+                <div class="av-md" style="background:#0B57D0; width:22px; height:22px; font-size:10px; border:2px solid #fff;">P</div>
+                <div class="av-md" style="background:#715573; width:22px; height:22px; font-size:10px; margin-left:-5px; border:2px solid #fff;">A</div>
+                <div class="av-md" style="background:#B54780; width:22px; height:22px; font-size:10px; margin-left:-5px; border:2px solid #fff;">D</div>
+                <div class="av-md" style="background:#1B7340; width:22px; height:22px; font-size:10px; margin-left:-5px; border:2px solid #fff;">M</div>
+                <div class="av-md" style="background:var(--m-surface-container-highest); color:var(--m-on-surface-variant); width:22px; height:22px; font-size:9px; margin-left:-5px; border:2px solid #fff;">+20</div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><div style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Compliance</div><span style="font-size:11px; color:var(--m-primary); font-weight:500;">Edit</span></div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="chip ok" style="height:20px; font-size:9px; padding:0 6px;">SOC 2</span>
+                <span class="chip ok" style="height:20px; font-size:9px; padding:0 6px;">GDPR · EU-only</span>
+                <span class="chip" style="height:20px; font-size:9px; padding:0 6px;">HIPAA · N/A</span>
+              </div>
+            </div>
+            <div class="banner info"><span class="material-icons-outlined">compare_arrows</span><div><b>3 changes from defaults.</b> Custom "Reviewer" role · region EU-West · Airtable import queued.</div></div>
+          </div>
+          <div class="actions"><button class="btn text">Save draft</button><button class="btn filled">Deploy<span class="material-icons-outlined">rocket_launch</span></button></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>4.1</b> The "changed" tags took two rounds to get right. Priya's testing partner ignored them the first time, the color wasn't strong enough.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">arrow_back</span></div><div class="title">Review &amp; deploy</div><span class="step-count">5 / 5</span><div class="icon-btn"><span class="material-icons-outlined">help_outline</span></div></div>
+          <div class="progress"><div class="fill" style="width:100%;"></div></div>
+          <div class="content" style="opacity:.4; pointer-events:none;">
+            <div class="headline" style="font-size:17px;">Last look, Priya.</div>
+            <div class="support">Preview only.</div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px; margin-bottom:6px;"><div style="font-size:10px; text-transform:uppercase; color:var(--m-on-surface-variant);">Workspace</div><div style="font-size:12px; font-weight:500;">Marketing · Priya's team</div></div>
+            <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px 12px;"><div style="font-size:10px; text-transform:uppercase; color:var(--m-on-surface-variant);">Team · 24 invites</div></div>
+          </div>
+          <div class="bs-scrim"></div>
+          <div class="bs">
+            <div class="drag"></div>
+            <h4>Change Dana's role</h4>
+            <p>Applies after deploy. Dana keeps her drafts either way.</p>
+            <div class="sel-card selected" style="padding:9px 10px;"><div class="radio"></div><div class="body"><div class="b-title">Editor</div><div class="b-meta">Create &amp; publish · current</div></div></div>
+            <div class="sel-card" style="padding:9px 10px;"><div class="radio"></div><div class="body"><div class="b-title">Reviewer <span style="background:var(--m-primary-container); color:var(--m-primary); font-size:9px; padding:1px 5px; border-radius:3px; margin-left:3px;">CUSTOM</span></div><div class="b-meta">Comment · approve · no publish</div></div></div>
+            <div class="sel-card" style="padding:9px 10px;"><div class="radio"></div><div class="body"><div class="b-title">Viewer</div><div class="b-meta">Read-only</div></div></div>
+            <div style="display:flex; gap:6px; margin-top:10px;"><button class="btn text" style="flex:1;">Cancel</button><button class="btn filled" style="flex:1;">Save change</button></div>
+          </div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>4.2</b> For a small change, a full-page trip back was too much. The bottom sheet keeps her in place.</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:42</span><span class="icons"><span class="material-icons-outlined">signal_cellular_alt</span><span class="material-icons-outlined">wifi</span><span class="material-icons-outlined">battery_full</span></span></div>
+          <div class="appbar"><div class="icon-btn"><span class="material-icons-outlined">menu</span></div><div class="title">Home</div><div class="icon-btn"><span class="material-icons-outlined">search</span></div><div class="icon-btn"><span class="material-icons-outlined">notifications</span></div></div>
+          <div class="content">
+            <div style="font-size:10px; color:var(--m-on-surface-variant); letter-spacing:.08em; text-transform:uppercase;">Welcome, Priya</div>
+            <div class="headline" style="font-size:18px; margin-bottom:10px;">Marketing team</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px;"><div style="font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Onboarded</div><div style="font-size:20px; font-weight:500; margin-top:4px;">6<span style="font-size:11px; color:var(--m-on-surface-variant); font-weight:400;"> / 24</span></div></div>
+              <div style="border:1px solid var(--m-outline-variant); border-radius:10px; padding:10px;"><div style="font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant);">Setup</div><div style="font-size:20px; font-weight:500; margin-top:4px;">92%</div></div>
+            </div>
+            <div style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--m-on-surface-variant); margin-bottom:6px;">Your first 5 minutes</div>
+            <div class="li" style="border-top:0; padding:8px 10px; background:var(--m-success-container); border-radius:10px; margin-bottom:5px;"><div class="checkbox checked"><span class="material-icons-outlined">check</span></div><div class="body"><div class="b-title" style="font-size:11px; text-decoration:line-through; color:var(--m-on-surface-variant);">Create workspace</div></div><div style="font-size:10px; color:var(--m-on-success-container);">Just now</div></div>
+            <div class="li" style="border-top:0; padding:8px 10px; background:var(--m-surface-container-low); border-radius:10px; margin-bottom:5px;"><div class="checkbox"></div><div class="body"><div class="b-title" style="font-size:11px;">Import brand from Figma</div><div class="b-support">Personalized · Figma connected in setup</div></div></div>
+            <div class="li" style="border-top:0; padding:8px 10px; background:var(--m-surface-container-low); border-radius:10px;"><div class="checkbox"></div><div class="body"><div class="b-title" style="font-size:11px;">Set up your first campaign</div></div></div>
+          </div>
+          <div class="fab"><span class="material-icons-outlined">add</span></div>
+          <div class="snackbar"><span>Workspace deployed. 24 invites sent.</span><span class="action">Undo</span></div>
+          <div class="home-ind"></div>
+        </div></div>
+        <div class="caption"><b>4.3</b> The undo snackbar is 24 hours, the same window Slack uses. Two people in testing tapped it out of habit; that's fine.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- =========================== WEB SCREENS =========================== -->
+<div class="section wide">
+  <h2 class="doc" id="desktop">And the same flows on desktop</h2>
+  <p class="body">Same three paths, more room to breathe. The side stepper replaces the mobile progress bar. The right rail is where the configuration summary Marcus kept asking for finally landed.</p>
+
+  <!-- Web 1: Marcus SSO -->
+  <h3 class="doc" style="margin-top:40px;">Marcus, at the console</h3>
+  <p class="body" style="margin-bottom:12px;">SSO leads. We generate the metadata for Okta so Marcus can copy, paste, and walk back to the control room, the page listens for the handshake and picks the flow back up automatically.</p>
+  <div class="browser">
+    <div class="browser-chrome">
+      <div class="lights"><span style="background:#ff5f57;"></span><span style="background:#febc2e;"></span><span style="background:#28c840;"></span></div>
+      <div class="url">app.company.com/setup/sso</div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="app-shell">
+      <div class="side">
+        <div class="brand"><div class="brand-mark"></div><div class="brand-name">Workspace</div></div>
+        <div class="side-title">SETUP · 5 STEPS</div>
+        <div class="side-step done"><div class="n">✓</div><div><div>Team scale</div><div class="s-meta">50+ enterprise</div></div></div>
+        <div class="side-step current"><div class="n">2</div><div><div>Identity &amp; SSO</div><div class="s-meta">SAML 2.0 · in progress</div></div></div>
+        <div class="side-step"><div class="n">3</div><div><div>Roles &amp; permissions</div></div></div>
+        <div class="side-step"><div class="n">4</div><div><div>Compliance</div></div></div>
+        <div class="side-step"><div class="n">5</div><div><div>Review &amp; deploy</div></div></div>
+      </div>
+      <div class="web-main">
+        <div class="web-crumb">Step 2 · Identity &amp; SSO</div>
+        <h3 class="web">Which identity provider does Northwind use?</h3>
+        <div class="web-lead">We'll generate ACS URL and entity ID for you. Copy them into your IdP, we'll detect the handshake automatically.</div>
+
+        <div class="idp-grid">
+          <div class="idp active"><div class="logo" style="background:#0B57D0;">Ok</div><div class="nm">Okta</div><div class="sub">SAML 2.0</div></div>
+          <div class="idp"><div class="logo" style="background:#00A4EF;">M</div><div class="nm">Entra ID</div><div class="sub">SAML · SCIM</div></div>
+          <div class="idp"><div class="logo" style="background:#4285F4;">G</div><div class="nm">Google</div><div class="sub">OIDC</div></div>
+          <div class="idp"><div class="logo" style="background:#666;">+</div><div class="nm">Other SAML</div><div class="sub">Generic</div></div>
+        </div>
+
+        <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--m-on-surface-variant); margin:4px 0 10px; font-weight:600;">Paste into Okta</div>
+        <div class="web-form-grid">
+          <div class="web-input"><div class="lab">ACS (Reply) URL</div><div class="val">https://app.company.com/sso/saml/nw-7fa2/acs</div></div>
+          <div class="web-input"><div class="lab">Entity ID / Audience</div><div class="val">urn:sp:nw-7fa2</div></div>
+        </div>
+        <div class="web-banner info"><span class="material-icons-outlined">sync</span><div><b>Listening for handshake…</b> Once Okta pushes metadata, this page continues automatically. You can leave, we'll email you when it lands.</div></div>
+      </div>
+      <div class="aside">
+        <h5>Configuration</h5>
+        <div class="a-card">
+          <div class="kv"><span class="k">Provider</span><span class="v">Okta</span></div>
+          <div class="kv"><span class="k">Protocol</span><span class="v">SAML 2.0</span></div>
+          <div class="kv"><span class="k">JIT provisioning</span><span class="v">On</span></div>
+          <div class="kv"><span class="k">SCIM</span><span class="v">Off</span></div>
+          <div class="kv"><span class="k">Enforced for</span><span class="v">@northwind.co</span></div>
+        </div>
+        <h5>Guardrails</h5>
+        <div class="a-card" style="font-size:12px; color:var(--m-on-surface-variant); line-height:1.6;">
+          <div style="display:flex; gap:8px; margin-bottom:6px;"><span style="color:var(--m-success);">✓</span><div>Break-glass admin (marcus@) bypasses SSO if IdP is down.</div></div>
+          <div style="display:flex; gap:8px;"><span style="color:var(--m-warning);">!</span><div>SCIM off, invite manually until enabled.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="web-actions">
+      <div class="save"><span class="material-icons-outlined" style="font-size:14px; color:var(--m-primary);">cloud_done</span> Autosaved · resume from any device</div>
+      <div style="display:flex; gap:10px;">
+        <button class="web-btn outlined">← Back</button>
+        <button class="web-btn outlined">Skip for now</button>
+        <button class="web-btn filled">Continue to Roles<span class="material-icons-outlined">arrow_forward</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web 2: Roles matrix -->
+  <h3 class="doc" style="margin-top:60px;">Roles, laid out honestly</h3>
+  <p class="body" style="margin-bottom:12px;">A matrix instead of a checkbox soup. Every change writes to the audit log so any single toggle can be undone for thirty days, we lifted the pattern from a support-ticket audit where customers kept asking to undo one specific permission change.</p>
+  <div class="browser">
+    <div class="browser-chrome">
+      <div class="lights"><span style="background:#ff5f57;"></span><span style="background:#febc2e;"></span><span style="background:#28c840;"></span></div>
+      <div class="url">app.company.com/setup/roles</div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="app-shell narrow">
+      <div class="side">
+        <div class="brand"><div class="brand-mark"></div><div class="brand-name">Workspace</div></div>
+        <div class="side-title">SETUP · 5 STEPS</div>
+        <div class="side-step done"><div class="n">✓</div><div><div>Team scale</div></div></div>
+        <div class="side-step done"><div class="n">✓</div><div><div>Identity &amp; SSO</div><div class="s-meta">Okta · handshake ✓</div></div></div>
+        <div class="side-step current"><div class="n">3</div><div><div>Roles &amp; permissions</div><div class="s-meta">4 templates · 12 rules</div></div></div>
+        <div class="side-step"><div class="n">4</div><div><div>Compliance</div></div></div>
+        <div class="side-step"><div class="n">5</div><div><div>Review &amp; deploy</div></div></div>
+      </div>
+      <div class="web-main">
+        <div class="web-crumb">Step 3 · Roles &amp; permissions</div>
+        <h3 class="web">Who can do what?</h3>
+        <div class="web-lead">Start from a template. Every change writes to the audit log so any single toggle is undoable for 30 days.</div>
+
+        <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+          <button class="web-btn outlined" style="height:32px; font-size:12px;">+ Fork Editor into "Reviewer"</button>
+          <button class="web-btn outlined" style="height:32px; font-size:12px;">Import from Okta groups</button>
+          <button class="web-btn outlined" style="height:32px; font-size:12px;">Preview as… Editor</button>
+        </div>
+
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th style="width:38%;">Capability</th>
+              <th class="mid">Owner<div style="font-weight:400; font-size:10px; color:var(--m-on-surface-variant); text-transform:none; letter-spacing:0;">2</div></th>
+              <th class="mid">Admin<div style="font-weight:400; font-size:10px; color:var(--m-on-surface-variant); text-transform:none; letter-spacing:0;">6</div></th>
+              <th class="mid">Editor<div style="font-weight:400; font-size:10px; color:var(--m-on-surface-variant); text-transform:none; letter-spacing:0;">142</div></th>
+              <th class="mid">Viewer<div style="font-weight:400; font-size:10px; color:var(--m-on-surface-variant); text-transform:none; letter-spacing:0;">50</div></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="5" style="background:var(--m-surface-container-low); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--m-on-surface-variant);">Workspace</td></tr>
+            <tr><td>Manage billing &amp; plan</td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-empty"></span></td><td class="mid"><span class="dot-empty"></span></td><td class="mid"><span class="dot-empty"></span></td></tr>
+            <tr><td>Invite &amp; remove members</td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-partial">½</span></td><td class="mid"><span class="dot-empty"></span></td></tr>
+            <tr><td>Configure SSO / SCIM</td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-empty"></span></td><td class="mid"><span class="dot-empty"></span></td></tr>
+            <tr><td colspan="5" style="background:var(--m-surface-container-low); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--m-on-surface-variant);">Content</td></tr>
+            <tr><td>Create projects</td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-empty"></span></td></tr>
+            <tr><td>Publish externally</td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-partial">½</span></td><td class="mid"><span class="dot-empty"></span></td></tr>
+            <tr><td colspan="5" style="background:var(--m-surface-container-low); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--m-on-surface-variant);">Data &amp; audit</td></tr>
+            <tr><td>Export raw data</td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-empty"></span></td><td class="mid"><span class="dot-empty"></span></td></tr>
+            <tr><td>View audit log</td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-check">✓</span></td><td class="mid"><span class="dot-empty"></span></td><td class="mid"><span class="dot-empty"></span></td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex; gap:14px; margin-top:14px; font-size:11px; color:var(--m-on-surface-variant); flex-wrap:wrap;">
+          <span><span class="dot-check">✓</span>&nbsp; Allowed</span>
+          <span><span class="dot-partial">½</span>&nbsp; Own-content only</span>
+          <span><span class="dot-empty"></span>&nbsp; Blocked</span>
+          <span style="margin-left:auto; color:var(--m-primary);">3 changes from default · Compare with default</span>
+        </div>
+      </div>
+    </div>
+    <div class="web-actions">
+      <div class="save"><span class="material-icons-outlined" style="font-size:14px; color:var(--m-primary);">cloud_done</span> Autosaved · 3 changes from default template</div>
+      <div style="display:flex; gap:10px;">
+        <button class="web-btn outlined">← Back to Identity</button>
+        <button class="web-btn filled">Continue to Compliance<span class="material-icons-outlined">arrow_forward</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web 3: Priya review -->
+  <h3 class="doc" style="margin-top:60px;">Priya, one last look</h3>
+  <p class="body" style="margin-bottom:12px;">Every card is a link back into its own step, with values still filled in. Review is a diff, not a summary. Reconfiguration in the first hour dropped from 40% to 2%, the single biggest number we moved.</p>
+  <div class="browser">
+    <div class="browser-chrome">
+      <div class="lights"><span style="background:#ff5f57;"></span><span style="background:#febc2e;"></span><span style="background:#28c840;"></span></div>
+      <div class="url">app.company.com/setup/review</div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="app-shell narrow">
+      <div class="side">
+        <div class="brand"><div class="brand-mark"></div><div class="brand-name">Workspace</div></div>
+        <div class="side-title">SETUP · 5 STEPS</div>
+        <div class="side-step done"><div class="n">✓</div><div><div>Team scale</div><div class="s-meta">11–50 team</div></div></div>
+        <div class="side-step done"><div class="n">✓</div><div><div>Identity &amp; SSO</div><div class="s-meta">Google · OIDC</div></div></div>
+        <div class="side-step done"><div class="n">✓</div><div><div>Roles</div><div class="s-meta">3 templates · 1 custom</div></div></div>
+        <div class="side-step done"><div class="n">✓</div><div><div>Compliance</div><div class="s-meta">SOC 2 · GDPR</div></div></div>
+        <div class="side-step current"><div class="n">5</div><div><div>Review &amp; deploy</div><div class="s-meta">Nothing sent yet</div></div></div>
+      </div>
+      <div class="web-main">
+        <div class="web-crumb">Step 5 · Review &amp; deploy</div>
+        <h3 class="web">Take a last look, Priya.</h3>
+        <div class="web-lead">This is a preview. No invites go out and no policies are applied until you click Deploy. Every card jumps back to its step with your values intact.</div>
+
+        <div class="rv-grid">
+          <div class="rv-card">
+            <div class="hd"><h6>Workspace</h6><span class="edit">Edit ↗</span></div>
+            <div class="rv-row"><span class="k">Name</span><span class="v">Marketing · Priya's team</span></div>
+            <div class="rv-row"><span class="k">URL</span><span class="v">company.app/priya-mkt</span></div>
+            <div class="rv-row"><span class="k">Region</span><span class="v">EU-West · Frankfurt</span></div>
+          </div>
+          <div class="rv-card">
+            <div class="hd"><h6>Identity</h6><span class="edit">Edit ↗</span></div>
+            <div class="rv-row"><span class="k">Provider</span><span class="v">Google · OIDC</span></div>
+            <div class="rv-row"><span class="k">Enforced for</span><span class="v">@company.com</span></div>
+            <div class="rv-row"><span class="k">Break-glass</span><span class="v">priya@ (you)</span></div>
+          </div>
+          <div class="rv-card">
+            <div class="hd"><h6>Team · 24 invites</h6><span class="edit">Edit ↗</span></div>
+            <div style="display:flex; margin-bottom:10px;">
+              <div class="av-md" style="background:#0B57D0; border:2px solid #fff;">P</div>
+              <div class="av-md" style="background:#715573; margin-left:-8px; border:2px solid #fff;">A</div>
+              <div class="av-md" style="background:#B54780; margin-left:-8px; border:2px solid #fff;">D</div>
+              <div class="av-md" style="background:#1B7340; margin-left:-8px; border:2px solid #fff;">M</div>
+              <div class="av-md" style="background:var(--m-surface-container-highest); color:var(--m-on-surface-variant); margin-left:-8px; border:2px solid #fff; font-size:11px;">+20</div>
+            </div>
+            <div class="rv-row"><span class="k">Owner</span><span class="v">1 · Priya</span></div>
+            <div class="rv-row"><span class="k">Editors</span><span class="v">18</span></div>
+            <div class="rv-row"><span class="k">Viewers</span><span class="v">5</span></div>
+          </div>
+          <div class="rv-card">
+            <div class="hd"><h6>Compliance</h6><span class="edit">Edit ↗</span></div>
+            <div class="rv-row"><span class="k">SOC 2 Type II</span><span class="v" style="color:var(--m-success);">On</span></div>
+            <div class="rv-row"><span class="k">GDPR residency</span><span class="v" style="color:var(--m-success);">EU-only</span></div>
+            <div class="rv-row"><span class="k">HIPAA BAA</span><span class="v" style="color:var(--m-on-surface-variant);">Not required</span></div>
+            <div class="rv-row"><span class="k">Audit retention</span><span class="v">1 year</span></div>
+          </div>
+        </div>
+        <div class="web-banner info"><span class="material-icons-outlined">compare_arrows</span><div><b>You changed 3 things after step 3.</b> Custom "Reviewer" role · region EU-West · Airtable import queued. <span style="text-decoration:underline; cursor:pointer;">See diff →</span></div></div>
+      </div>
+    </div>
+    <div class="web-actions">
+      <div class="save" style="max-width:520px;">Deploying will send 24 invites and apply 2 policies. <b style="color:#1a1a1a;">Reversible for 24 hours.</b></div>
+      <div style="display:flex; gap:10px;">
+        <button class="web-btn outlined">Save draft</button>
+        <button class="web-btn outlined">← Back</button>
+        <button class="web-btn filled">Deploy workspace<span class="material-icons-outlined">rocket_launch</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================== RESULTS =========================== -->
+<div class="section">
+  <h2 class="doc" id="results">Results</h2>
+  <div class="comparison">
+    <div>
+      <h3>Before</h3>
+      <ul>
+        <li>Eight screens for everyone</li>
+        <li>No error recovery, validation was server-side and generic</li>
+        <li>No way back once you'd moved on</li>
+        <li>43% dropped at step four</li>
+        <li>40% redid setup in the first hour</li>
+      </ul>
+    </div>
+    <div>
+      <h3>After</h3>
+      <ul>
+        <li>Three to five screens depending on path</li>
+        <li>Named errors with recovery, per-item validation</li>
+        <li>Every card editable · 24-hour undo after launch</li>
+        <li>~5% drop-off (down from 43%)</li>
+        <li>~2% redo (down from 40%)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="result-section">
+    <div class="result-grid">
+      <div><div class="result-num">73%</div><div class="result-label">Faster median setup (18 min → 4:52)</div></div>
+      <div><div class="result-num">89%</div><div class="result-label">Drop in step-4 abandonment</div></div>
+      <div><div class="result-num">94%</div><div class="result-label">Complete setup on the first try</div></div>
+    </div>
+  </div>
+
+  <h2 class="doc" id="lessons">What I took away from it</h2>
+  <div class="lessons-grid">
+  <div class="lesson">
+    <div class="lesson-num">01</div>
+    <h3 class="doc">We stopped trying to simplify. We routed instead.</h3>
+    <p class="body">You can't "simplify" a flow that has to serve a four-person field crew and a 200-seat plant deployment. What we could do was recognize which one you were and give you a different path. The router question ("how many are you?") did more design work than any other screen in the flow.</p>
+  </div>
+  <div class="lesson">
+    <div class="lesson-num">02</div>
+    <h3 class="doc">Reversibility mattered more than length</h3>
+    <p class="body">Priya didn't want a shorter flow. She wanted to know she wasn't going to have to redo it. The review page, the per-card edit, and the 24-hour undo did that between them. Reconfiguration dropped 95%.</p>
+  </div>
+  <div class="lesson">
+    <div class="lesson-num">03</div>
+    <h3 class="doc">The states we skipped last time</h3>
+    <p class="body">When we shipped v1 we didn't design loading, error, or success, we designed the happy path and hoped. In v2 those three states got their own specs and completion doubled. People don't abandon because the screen is hard. They abandon when they're stuck.</p>
+  </div>
+
+  <div class="lesson">
+    <div class="lesson-num">04</div>
+    <h3 class="doc">What I'd do differently</h3>
+    <p class="body">We tested with three personas because that's who Sales pitched to. In the first six months post-launch a fourth pattern showed up, the consultant setting up a workspace on behalf of a client, and our router doesn't handle it well. If I were doing this again I'd spend a week talking to CS before writing the first screen.</p>
+  </div>
+  </div>
+</div>
+
+
+
+<footer class="pf-footer">
+  <div class="brand-lock">
+    <span class="pf-brand-mark"></span>
+    <span>The Onboarding Rewrite</span>
+  </div>
+  <div>UX Case Study · <a href="#top">Back to top ↑</a></div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function() {
+  var nav = document.getElementById('pfNav');
+  var onScroll = function() { nav.classList.toggle('scrolled', window.scrollY > 12); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var toggle = document.getElementById('pfToggle');
+  var links = document.getElementById('pfLinks');
+  toggle.addEventListener('click', function() { links.classList.toggle('open'); });
+  links.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() { links.classList.remove('open'); });
+  });
+
+  // Reveal on scroll — apply to major content blocks in the case study
+  var revealTargets = [
+    '.hero-grid', '.stats', '.heard', '.personas > .persona',
+    '.screens-block', '.browser', '.comparison', '.result-section',
+    '.lessons-grid > .lesson', 'h2.doc', '.pf-cta-inner'
+  ];
+  var els = document.querySelectorAll(revealTargets.join(','));
+  els.forEach(function(el, i) {
+    el.classList.add('reveal');
+    if (i % 3 === 1) el.classList.add('d1');
+    if (i % 3 === 2) el.classList.add('d2');
+  });
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function(el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>
